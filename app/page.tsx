@@ -1,5 +1,7 @@
+import { Show, UserButton } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Icon, VertexMark } from "./design-system/icons";
 import { LearningSearch } from "./learning-search";
 import styles from "./home.module.css";
@@ -50,7 +52,17 @@ export default function Home() {
           </nav>
           <div className={styles.account}>
             <span role="img" aria-label="Notifications"><Icon name="bell" /></span>
-            <Image src="/vertex/home-avatar.webp" alt="Example profile avatar" width={56} height={56} />
+            <Suspense>
+              <Show when="signed-out">
+                <div className={styles.authActions}>
+                  <Link href="/sign-in" className={styles.signIn}>Sign in</Link>
+                  <Link href="/sign-up" className={styles.signUp}>Sign up</Link>
+                </div>
+              </Show>
+              <Show when="signed-in">
+                <UserButton appearance={{ elements: { avatarBox: styles.accountAvatar } }} />
+              </Show>
+            </Suspense>
           </div>
         </header>
 

@@ -171,9 +171,23 @@
 
 .active:hover { background: #dce9fc; }
 
-.account { gap: 22px; justify-content: flex-end; }
-.account svg { display: block; width: 25px; height: 25px; color: var(--home-muted); stroke-width: 1.65; }
-.account img { width: 46px; height: 46px; border-radius: var(--vertex-radius-circle); }
+.account { --home-avatar-size: 46px; gap: 22px; justify-content: flex-end; }
+.account > span > svg { display: block; width: 25px; height: 25px; color: var(--home-muted); stroke-width: 1.65; }
+.accountAvatar { width: var(--home-avatar-size); height: var(--home-avatar-size); }
+.authActions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.authActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 35px;
+  padding-inline: 13px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.signIn { color: var(--home-muted); }
+.signIn:hover { color: var(--vertex-accent); }
+.signUp { border: 1px solid #dce6f8; color: #113570; background: #e5eefc; }
+.signUp:hover { background: #dce9fc; }
 
 .main { padding: 0 var(--home-gutter) clamp(66px, 7vw, 102px); }
 
@@ -362,24 +376,31 @@
   .brand svg { width: 29px; height: 28px; }
   .nav { font-size: 15px; }
   .active { min-width: 86px; min-height: 34px; }
-  .account { gap: 10px; }
-  .account svg { width: 20px; height: 20px; }
-  .account img { width: 37px; height: 37px; }
+  .account { --home-avatar-size: 37px; gap: 10px; }
+  .account > span > svg { width: 20px; height: 20px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bottomLeft, .bottomRight { height: 90px; }
 }
 
+@media (max-width: 640px) {
+  .canvas { --home-header-height: 98px; }
+  .header { grid-template-columns: auto 1fr; gap: 5px 12px; padding-block: 8px; }
+  .nav { grid-area: 2 / 1 / 3 / -1; }
+  .account { grid-area: 1 / 2; }
+  .authActions { gap: 5px; }
+  .authActions a { min-height: 32px; padding-inline: 9px; font-size: 12px; }
+}
+
 @media (max-width: 560px) {
-  .canvas { --home-inset: 7px; --home-gutter: 15px; --home-header-height: 60px; }
+  .canvas { --home-inset: 7px; --home-gutter: 15px; }
   .frame { border-radius: 19px; }
   .header { gap: 11px; padding-inline: 12px; border-radius: 18px 18px 0 0; }
   .brand { gap: 4px; font-size: 18px; }
   .brand svg { width: 24px; height: 23px; }
   .nav { gap: 9px; font-size: 12px; }
   .active { min-width: 0; min-height: 31px; padding-inline: 8px; }
-  .account { gap: 5px; }
-  .account svg { width: 17px; height: 17px; }
-  .account img { width: 29px; height: 29px; }
+  .account { --home-avatar-size: 29px; gap: 7px; }
+  .account > span > svg { width: 17px; height: 17px; }
   .hero { padding-top: 38px; }
   .eyebrow { padding: 6px 15px; font-size: 14px; }
   .hero h1 { margin-top: 16px; font-size: clamp(1.9rem, 8.3vw, 2.6rem); }
@@ -419,8 +440,8 @@
   .brand svg { width: 22px; height: 21px; }
   .nav { gap: 6px; font-size: 11px; }
   .active { padding-inline: 7px; }
-  .account img { width: 25px; height: 25px; }
-  .account svg { width: 16px; height: 16px; }
+  .account { --home-avatar-size: 25px; }
+  .account > span > svg { width: 16px; height: 16px; }
 }
 
 @media (prefers-contrast: more) {
