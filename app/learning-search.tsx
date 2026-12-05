@@ -1,12 +1,26 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./design-system/icons";
 import styles from "./home.module.css";
 
-export function LearningSearch() {
+export function LearningSearch({
+  initialQuery = "",
+  className,
+}: {
+  initialQuery?: string;
+  className?: string;
+}) {
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+
+  useEffect(() => {
+    if (input.current && input.current.value !== initialQuery) {
+      input.current.value = initialQuery;
+    }
+  }, [initialQuery]);
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -22,20 +36,38 @@ export function LearningSearch() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitted(Boolean(input.current?.value.trim()));
+    const trimmed = input.current?.value.trim() ?? "";
+    if (!trimmed) {
+      setInvalid(true);
+      input.current?.focus();
+      return;
+    }
+
+    setInvalid(false);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   }
 
   return (
-    <form className={styles.searchForm} role="search" aria-label="Learning search" onSubmit={handleSubmit}>
+    <form
+      action="/search"
+      method="get"
+      className={`${styles.searchForm} ${className ?? ""}`}
+      role="search"
+      aria-label="Learning search"
+      onSubmit={handleSubmit}
+    >
       <div className={`vertex-field ${styles.searchField}`}>
         <Icon name="search" />
         <input
           ref={input}
+          name="q"
           type="search"
+          defaultValue={initialQuery}
+          maxLength={200}
           aria-label="Ask anything about your learning"
           aria-keyshortcuts="Meta+K Control+K"
           placeholder="Ask anything about your learning..."
-          onChange={() => setSubmitted(false)}
+          onChange={() => setInvalid(false)}
         />
         <button
           className={styles.shortcut}
@@ -46,9 +78,11 @@ export function LearningSearch() {
           <kbd>⌘ K</kbd>
         </button>
       </div>
-      <p className={styles.searchStatus} role="status">
-        {submitted ? "Lesson search is coming soon. You can browse the courses below." : ""}
-      </p>
+      {invalid && (
+        <p className={styles.searchStatus} role="status">
+          Enter a topic or keyword to search.
+        </p>
+      )}
     </form>
   );
 }
