@@ -23,7 +23,7 @@ export async function getCourseBySlug(slug: string) {
       ...courseModule,
       position: moduleIndex + 1,
       lessons: courseModule.lessons.flatMap((lesson, lessonIndex) =>
-        lesson?.slug ? [{ ...lesson, position: lessonIndex + 1 }] : [],
+        lesson?.slug ? [{ ...lesson, slug: lesson.slug, position: lessonIndex + 1 }] : [],
       ),
     })),
   };

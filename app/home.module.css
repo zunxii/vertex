@@ -306,6 +306,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -318,10 +319,24 @@
   backdrop-filter: blur(var(--vertex-glass-blur));
 }
 
-.courseMark { display: flex; align-items: center; height: 58px; }
-.courseMark img { width: auto; max-height: 58px; }
-.card h3 { margin-top: 13px; color: var(--home-ink); font-size: 26px; line-height: 1.2; font-weight: 670; letter-spacing: -0.045em; }
-.card p { max-width: 34ch; margin-top: 13px; color: var(--home-muted); font-size: 17px; line-height: 1.45; letter-spacing: -0.021em; }
+.courseMark {
+  position: relative;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #365794;
+  background: #e4ecfa;
+}
+.courseMark img { object-fit: cover; }
+.courseMark svg { width: 27px; height: 27px; }
+.cardTitle { margin-top: 13px; color: var(--home-ink); font-size: 26px; line-height: 1.2; font-weight: 670; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+.card:hover .cardTitle, .card:focus-visible .cardTitle { color: var(--vertex-accent); }
+.cardSummary { max-width: 44ch; margin-top: 13px; color: var(--home-muted); font-size: 17px; line-height: 1.45; letter-spacing: -0.021em; }
+.courseStatus { margin-top: 26px; color: var(--home-muted); font-size: 15px; }
+.courseLevel { text-transform: capitalize; }
 
 .courseMeta {
   display: flex;
@@ -421,10 +436,9 @@
   .catalogHeader svg { width: 18px; height: 18px; }
   .cards { grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
   .card { min-height: 246px; padding: 19px; border-radius: 20px; }
-  .courseMark { height: 48px; }
-  .courseMark img { max-height: 48px; }
-  .card h3 { font-size: 22px; }
-  .card p { margin-top: 8px; font-size: 16px; }
+  .courseMark { width: 48px; height: 48px; }
+  .cardTitle { font-size: 22px; }
+  .cardSummary { margin-top: 8px; font-size: 16px; }
   .courseMeta { font-size: 13px; }
   .weekly { gap: 7px; margin-top: 34px; font-size: 16px; }
   .weekly svg { width: 19px; height: 19px; }
