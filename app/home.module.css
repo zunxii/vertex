@@ -240,7 +240,7 @@
 .searchField {
   min-height: 62px;
   gap: 15px;
-  padding-inline: 28px 18px;
+  padding-inline: 28px 10px;
   border-color: rgb(255 255 255 / 92%);
   border-radius: 999px;
   background: linear-gradient(116deg, var(--vertex-glass-fill), rgb(240 244 255 / 68%));
@@ -248,9 +248,16 @@
   backdrop-filter: blur(var(--vertex-glass-blur));
 }
 
-.searchField svg { width: 28px; height: 28px; flex: none; color: var(--home-muted); stroke-width: 1.75; }
+.searchField > svg { width: 28px; height: 28px; flex: none; color: var(--home-muted); stroke-width: 1.75; }
 .searchField input { align-self: stretch; color: var(--home-ink); font-size: 19px; letter-spacing: -0.025em; }
 .searchField input::placeholder { color: #606c89; opacity: 1; }
+
+.searchActions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
 
 .shortcut {
   flex: none;
@@ -265,6 +272,36 @@
 
 .shortcut:hover { background: #e7eefd; }
 .shortcut kbd { font: 550 18px/1 var(--vertex-font-body); }
+
+.submitButton {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #454c5e;
+  border-radius: 999px;
+  color: #fff;
+  background: radial-gradient(ellipse at 52% 0%, #565c6f, transparent 72%), linear-gradient(#424758, #262a36);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 8px 16px -8px rgb(37 49 82 / 45%);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.submitButton:hover,
+.submitButton:focus-visible {
+  background: linear-gradient(#50576a, #303644);
+}
+
+.submitButton:active {
+  transform: scale(0.96);
+}
+
+.submitButton svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
 
 .searchStatus {
   position: absolute;
@@ -422,12 +459,15 @@
   .desktopBreak { display: none; }
   .intro { margin-top: 15px; font-size: 16px; }
   .searchForm { margin-top: 24px; }
-  .searchField { min-height: 53px; gap: 8px; padding-inline: 12px 8px; }
-  .searchField svg { width: 21px; height: 21px; }
+  .searchField { min-height: 53px; gap: 8px; padding-inline: 12px 7px; }
+  .searchField > svg { width: 21px; height: 21px; }
   .searchField input { font-size: 16px; }
   .searchField input::placeholder { text-overflow: ellipsis; }
+  .searchActions { gap: 6px; }
   .shortcut { min-width: 38px; min-height: 31px; }
   .shortcut kbd { font-size: 13px; }
+  .submitButton { width: 36px; height: 36px; }
+  .submitButton svg { width: 17px; height: 17px; }
   .explore { width: min(100%, 226px); min-height: 52px; margin-top: 39px; font-size: 17px; }
   .explore svg { width: 22px; height: 22px; }
   .catalogHeader { padding-inline: 0; }

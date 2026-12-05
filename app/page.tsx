@@ -17,9 +17,9 @@ export default function Home() {
             Vertex understands what you want to learn and finds the exact lessons across all your courses.
           </p>
           <LearningSearch />
-          <a href="#courses" className={`vertex-button vertex-button--primary ${styles.explore}`}>
+          <Link href="/courses" className={`vertex-button vertex-button--primary ${styles.explore}`}>
             Explore Courses <Icon name="arrow" />
-          </a>
+          </Link>
         </section>
 
         <section className={styles.catalog} id="courses" aria-labelledby="courses-title">

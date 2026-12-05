@@ -69,14 +69,23 @@ export function LearningSearch({
           placeholder="Ask anything about your learning..."
           onChange={() => setInvalid(false)}
         />
-        <button
-          className={styles.shortcut}
-          type="button"
-          aria-label="Focus learning search"
-          onClick={() => input.current?.focus()}
-        >
-          <kbd>⌘ K</kbd>
-        </button>
+        <div className={styles.searchActions}>
+          <button
+            className={styles.shortcut}
+            type="button"
+            aria-label="Focus learning search"
+            onClick={() => input.current?.focus()}
+          >
+            <kbd>⌘ K</kbd>
+          </button>
+          <button
+            className={styles.submitButton}
+            type="submit"
+            aria-label="Search"
+          >
+            <Icon name="arrow" />
+          </button>
+        </div>
       </div>
       {invalid && (
         <p className={styles.searchStatus} role="status">
