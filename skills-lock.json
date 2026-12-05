@@ -1,6 +1,36 @@
 {
   "version": 1,
   "skills": {
+    "clerk": {
+      "source": "clerk/skills",
+      "sourceType": "github",
+      "skillPath": "skills/clerk/SKILL.md",
+      "computedHash": "3ad49d5b66f0b478640f402a13b48e0ef5c995e3c762d1eff39c2182656fcbc8"
+    },
+    "clerk-astro-patterns": {
+      "source": "clerk/skills",
+      "sourceType": "github",
+      "skillPath": "skills/clerk-astro-patterns/SKILL.md",
+      "computedHash": "759c0b4f283c3afc9d0ebb63a2c781e7783c76670001e92c408ad94d5268331c"
+    },
+    "clerk-billing": {
+      "source": "clerk/skills",
+      "sourceType": "github",
+      "skillPath": "skills/clerk-billing/SKILL.md",
+      "computedHash": "5b67127cb7a080258c2ad361783e38230d1fc8542fb71a954d5c7c7ccdd7819e"
+    },
+    "clerk-nextjs-patterns": {
+      "source": "clerk/skills",
+      "sourceType": "github",
+      "skillPath": "skills/clerk-nextjs-patterns/SKILL.md",
+      "computedHash": "badbce596edec85853508beff83c4f79f84b8a5b0dc4c3bbdfdde5f768f39e9e"
+    },
+    "clerk-setup": {
+      "source": "clerk/skills",
+      "sourceType": "github",
+      "skillPath": "skills/clerk-setup/SKILL.md",
+      "computedHash": "68e7afb06fc49b99b27b8eb4f6478310309159a0e049c88bd4b754a635f7737c"
+    },
     "content-experimentation-best-practices": {
       "source": "sanity-io/agent-toolkit",
       "sourceType": "github",
@@ -12,6 +42,18 @@
       "sourceType": "github",
       "skillPath": "skills/content-modeling-best-practices/SKILL.md",
       "computedHash": "9f0c62274cf8ccf41dd32fc2f2629f4c9a8e5a920826f30c2eb226d7e796b031"
+    },
+    "create-agent-with-sanity-context": {
+      "source": "sanity-io/context",
+      "sourceType": "github",
+      "skillPath": "skills/create-agent-with-sanity-context/SKILL.md",
+      "computedHash": "8ffc47ae7f272ee88b858f97aca4ca8e4bb698c93dfc848c60fe9420326b08d5"
+    },
+    "dial-your-context": {
+      "source": "sanity-io/context",
+      "sourceType": "github",
+      "skillPath": "skills/dial-your-context/SKILL.md",
+      "computedHash": "b8cd9303c3b8e7f2180d990f6a714297ba23207d528198240b58133707bda05f"
     },
     "portable-text-conversion": {
       "source": "sanity-io/agent-toolkit",
@@ -66,6 +108,12 @@
       "sourceType": "github",
       "skillPath": "skills/seo-aeo-best-practices/SKILL.md",
       "computedHash": "edb99db85683ff99678fcb1bebc3a5653c3ea927eea9ee2534f19be86c7b8b81"
+    },
+    "shape-your-agent": {
+      "source": "sanity-io/context",
+      "sourceType": "github",
+      "skillPath": "skills/shape-your-agent/SKILL.md",
+      "computedHash": "3fd3d3d505bc3c9cecdba960ee260945cd02b973c319103c4ab153c07f0d081f"
     }
   }
 }
