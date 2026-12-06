@@ -1,9 +1,8 @@
 import { z } from "zod";
 
 export const searchInput = z.object({ query: z.string().trim().min(1).max(200) });
-export type SearchResult = {
+type SearchResultBase = {
   id: string;
-  kind: "video" | "lesson";
   title: string;
   courseTitle: string;
   courseSlug: string;
@@ -13,9 +12,18 @@ export type SearchResult = {
   description: string;
   keyPoints: string[];
   cover?: string;
-  poster?: string;
-  duration?: number;
 };
+
+export type SearchResult = SearchResultBase & (
+  | { kind: "lesson" }
+  | {
+      kind: "video";
+      poster?: string;
+      startSeconds: number;
+      matchSource: "chapter" | "transcript";
+      chapterLabel?: string;
+    }
+);
 export type SearchResponse = {
   results: SearchResult[];
   courseCount: number;

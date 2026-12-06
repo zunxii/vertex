@@ -235,6 +235,7 @@
 .level { text-transform: capitalize; }
 
 .video {
+  scroll-margin-top: 16px;
   position: relative;
   isolation: isolate;
   display: grid;

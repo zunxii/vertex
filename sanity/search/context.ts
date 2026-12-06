@@ -15,6 +15,8 @@ import {
   type SearchCourses,
 } from "./catalog";
 
+import { findVideoMoments } from "./moments";
+
 const DEFAULT_MODEL = "gpt-5-mini";
 const INITIAL_CONTEXT_TTL_MS = 5 * 60 * 1000;
 const MCP_TIMEOUT_MS = 14_000;
@@ -95,15 +97,7 @@ type McpToolMap = Awaited<ReturnType<MCPClient["tools"]>>;
 type McpTool = McpToolMap[string];
 
 function findGroqTool(tools: McpToolMap): McpTool | null {
-  if (tools.groq_query && typeof tools.groq_query.execute === "function") {
-    return tools.groq_query;
-  }
-  for (const [name, candidate] of Object.entries(tools)) {
-    if (/groq|query/i.test(name) && candidate && typeof candidate.execute === "function") {
-      return candidate;
-    }
-  }
-  return null;
+  return typeof tools.groq_query?.execute === "function" ? tools.groq_query : null;
 }
 
 function parseCoursesFromMcpResult(rawResult: unknown): SearchCourses {
@@ -159,6 +153,12 @@ async function runContextSearch(
   config: SearchConfig,
   parentSignal?: AbortSignal,
 ): Promise<SearchResponse> {
+  const endpoint = new URL(config.mcpUrl);
+  if (endpoint.origin !== "https://api.sanity.io" ||
+      !/\/context\/organizations\/[^/]+\/mcp\/[^/]+\/?$/u.test(endpoint.pathname)) {
+    throw new Error("Invalid Sanity Context endpoint");
+  }
+
   const original = queryWords(query);
   const queryTerms = searchTerms(query);
   if (original.length === 0 || queryTerms.length === 0) {
@@ -198,6 +198,7 @@ async function runContextSearch(
     }
 
     const capturedCourses = new Map<string, SearchCourses[number]>();
+    const queriedTerms = new Set<string>();
 
     function mergeCourses(incoming: SearchCourses) {
       for (const course of incoming) {
@@ -238,6 +239,7 @@ async function runContextSearch(
 
       const courses = parseCoursesFromMcpResult(toolResult);
       mergeCourses(courses);
+      queriedTerms.add([...normalized].sort().join(" "));
 
       const preview = rankCourses(courses, queryWords(terms.join(" ")), normalized, "context");
       const lessonTitles = [
@@ -289,19 +291,21 @@ async function runContextSearch(
       prompt: `Search query: ${JSON.stringify(query)}`,
       tools,
       stopWhen: stepCountIs(4),
+      maxRetries: 0,
       output: Output.object({ schema: intentOutputSchema }),
       abortSignal: signal,
       timeout: { totalMs: MCP_TIMEOUT_MS },
     });
 
-    if (capturedCourses.size === 0) {
+    if (!queriedTerms.has([...queryTerms].sort().join(" "))) {
       await queryOverContext(queryTerms);
     }
 
     const modelTerms = searchTerms(result.output.terms.join(" "));
     const mergedTerms = [...new Set([...queryTerms, ...modelTerms])].slice(0, 12);
 
-    return rankCourses([...capturedCourses.values()], original, mergedTerms, "context");
+    const moments = await findVideoMoments(queryTerms, mergedTerms, signal);
+    return rankCourses([...capturedCourses.values()], original, mergedTerms, "context", moments);
   } finally {
     signal.removeEventListener("abort", onAbort);
     await mcpClient?.close().catch(() => {});

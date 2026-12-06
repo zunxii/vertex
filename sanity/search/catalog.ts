@@ -1,10 +1,12 @@
 import "server-only";
 
 import { z } from "zod";
+import { youtubeVideoId } from "../../lib/video/youtube.mjs";
 import { lessonHref } from "../../app/courses/course-format";
 import type { SearchResponse, SearchResult } from "../../app/search/contract";
 import { getSanityReadClient } from "../lib/client";
 import { urlFor } from "../lib/image";
+import { findVideoMoments, type VideoMoment } from "./moments";
 
 const image = z.object({ asset: z.object({ _ref: z.string() }), alt: z.string().nullish() }).passthrough();
 const lesson = z.object({
@@ -13,7 +15,6 @@ const lesson = z.object({
   slug: z.string().nullable(),
   videoUrl: z.string().nullable(),
   poster: image.nullable(),
-  durationSeconds: z.number().nullable(),
   points: z.array(z.string()),
   summary: z.string(),
   noteMatch: z.boolean(),
@@ -52,7 +53,7 @@ export function catalogQuery(terms: string[]) {
     _id, title, "slug": slug.current, summary, "cover": coverImage,
     "modules": coalesce(modules[]{
       title, summary, "lessons": coalesce(lessons[]->{
-        _id, title, "slug": slug.current, videoUrl, poster, durationSeconds,
+        _id, title, "slug": slug.current, videoUrl, poster,
         "points": coalesce(keyPoints, []),
         "summary": coalesce(pt::text(notes[0...1]), ""),
         "noteMatch": coalesce((${match || "false"}), false)
@@ -70,23 +71,29 @@ function thumbnail(value: z.infer<typeof image> | null, width: number, height: n
   return value ? urlFor(value).width(width).height(height).auto("format").url() : undefined;
 }
 
-function hasPlayableVideo(value: string | null) {
-  if (!value) return false;
-  try {
-    const url = new URL(value);
-    const [kind, id] = url.pathname.slice(1).split("/");
-    const videoId = url.hostname === "youtu.be" ? kind : kind === "watch"
-      ? url.searchParams.get("v") : ["embed", "shorts", "live"].includes(kind) ? id : null;
-    return url.protocol === "https:" &&
-      ["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com", "youtu.be"].includes(url.hostname) &&
-      /^[\w-]{11}$/u.test(videoId ?? "");
-  } catch {
-    return false;
-  }
+function excerpt(text: string, terms: string[]) {
+  if (text.length <= 210) return text;
+
+  const match = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu)).find(([word]) =>
+    terms.some((term) => word.toLowerCase().startsWith(term)),
+  );
+  const start = text.lastIndexOf(" ", Math.max(0, (match?.index ?? 0) - 45)) + 1;
+  const limit = Math.min(text.length, start + 210);
+  const boundary = text.lastIndexOf(" ", limit);
+  const end = limit < text.length && boundary > start ? boundary : limit;
+  const snippet = text.slice(start, end).trim();
+  return `${start ? "…" : ""}${snippet}${end < text.length ? "…" : ""}`;
 }
 
-export function rankCourses(courses: SearchCourses, original: string[], terms: string[], source: SearchResponse["source"]): SearchResponse {
+export function rankCourses(
+  courses: SearchCourses,
+  original: string[],
+  terms: string[],
+  source: SearchResponse["source"],
+  videoMoments: Map<string, VideoMoment[]> = new Map(),
+): SearchResponse {
   const matches: { result: SearchResult; score: number }[] = [];
+  const emittedMoments = new Set<string>();
   const phrase = original.join(" ");
   const focusOriginal = original.filter((word) => !ignored.has(word));
   if (!phrase || terms.length === 0) return { results: [], courseCount: 0, source };
@@ -103,7 +110,10 @@ export function rankCourses(courses: SearchCourses, original: string[], terms: s
         const lessonScore = titleScore + precise + hitCount(lesson.points.join(" "), terms) * 14 +
           hitCount(lesson.summary, terms) * 8 + (lesson.noteMatch ? 7 : 0);
         const score = lessonScore + moduleScore + courseScore;
-        if (score <= 0) continue;
+        const videoId = youtubeVideoId(lesson.videoUrl);
+        const moments = videoId ? videoMoments.get(`video-youtube-${videoId}`) : undefined;
+        if (score <= 0 && !moments?.length) continue;
+
         const href = lessonHref(course.slug, lesson.slug);
         const result = {
           id: `${course._id}:${moduleIndex}:${lessonIndex}`,
@@ -117,17 +127,29 @@ export function rankCourses(courses: SearchCourses, original: string[], terms: s
           keyPoints: lesson.points,
           cover,
         };
-        matches.push({ result: { ...result, kind: "lesson" }, score });
-        if (lessonScore > 0 && hasPlayableVideo(lesson.videoUrl)) {
+        if (score > 0) matches.push({ result: { ...result, kind: "lesson" }, score });
+
+        for (const moment of moments ?? []) {
+          const startSeconds = Math.floor(moment.startSeconds);
+          const momentHref = `${href}?start=${startSeconds}#lesson-player`;
+          if (emittedMoments.has(momentHref)) continue;
+          emittedMoments.add(momentHref);
+          const isChapter = moment.matchSource === "chapter";
+          const momentPhrase = queryWords(moment.text).join(" ").includes(phrase) ? 42 : 0;
           matches.push({
             result: {
               ...result,
-              id: `${result.id}:video`,
+              id: `${result.id}:video:${startSeconds}`,
               kind: "video",
+              href: momentHref,
               poster: thumbnail(lesson.poster, 640, 360),
-              duration: lesson.durationSeconds ?? undefined,
+              startSeconds,
+              matchSource: moment.matchSource,
+              chapterLabel: isChapter ? moment.text : undefined,
+              description: isChapter ? result.description : excerpt(moment.text, terms),
             },
-            score: score + (titleScore > 0 ? 1 : -1),
+            score: moment.originalCoverage * 24 + moment.coverage * 7 + momentPhrase +
+              (isChapter ? 20 : 7) + titleScore * 0.6 + (moduleScore + courseScore) * 0.25,
           });
         }
       }
@@ -144,7 +166,9 @@ export async function keywordSearch(query: string, signal?: AbortSignal): Promis
     return { results: [], courseCount: 0, source: "keyword" };
   }
 
-  const raw = await getSanityReadClient().fetch(catalogQuery(terms), {}, { signal });
-  const courses = searchCourses.parse(raw);
-  return rankCourses(courses, original, terms, "keyword");
+  const [raw, moments] = await Promise.all([
+    getSanityReadClient().fetch(catalogQuery(terms), {}, { signal }),
+    findVideoMoments(terms, terms, signal),
+  ]);
+  return rankCourses(searchCourses.parse(raw), original, terms, "keyword", moments);
 }

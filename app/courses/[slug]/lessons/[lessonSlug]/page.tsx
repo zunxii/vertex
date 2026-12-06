@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText, toPlainText, type PortableTextComponents } from "next-sanity";
 import { cache, Suspense } from "react";
+import { youtubeVideoId } from "../../../../../lib/video/youtube.mjs";
 import { getCourseBySlug, getLessonInCourse } from "../../../../../sanity/lib/data";
 import { urlFor } from "../../../../../sanity/lib/image";
 import { Icon } from "../../../../design-system/icons";
@@ -32,18 +33,8 @@ function webUrl(value: unknown) {
 }
 
 function youtubeEmbed(value: string | null, start: string | string[] | undefined) {
-  const source = webUrl(value);
-  if (source?.protocol !== "https:") return undefined;
-
-  const [kind, pathId] = source.pathname.slice(1).split("/");
-  let videoId: string | null | undefined;
-  if (source.hostname === "youtu.be") {
-    videoId = kind;
-  } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(source.hostname)) {
-    videoId = kind === "watch" ? source.searchParams.get("v") : ["embed", "shorts", "live"].includes(kind) ? pathId : undefined;
-  }
-
-  if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return undefined;
+  const videoId = youtubeVideoId(value);
+  if (!videoId) return undefined;
   const embed = new URL(`https://www.youtube.com/embed/${videoId}`);
   embed.searchParams.set("autoplay", "1");
   embed.searchParams.set("playsinline", "1");

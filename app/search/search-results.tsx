@@ -16,7 +16,7 @@ type SearchState =
   | { status: "ready"; data: SearchResponse }
   | { status: "error" };
 
-function formatVideoLength(seconds: number) {
+function formatTimestamp(seconds: number) {
   const total = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -310,6 +310,8 @@ export function SearchResults({ initialQuery }: { initialQuery: string }) {
 
 function SearchResultCard({ result }: { result: SearchResult }) {
   const isVideo = result.kind === "video";
+  const timestamp = isVideo ? formatTimestamp(result.startSeconds) : undefined;
+  const title = isVideo ? result.chapterLabel ?? result.title : result.title;
   const points = result.keyPoints.slice(0, 3);
   const showModuleTitle = Boolean(result.moduleTitle && result.moduleTitle !== result.title);
 
@@ -328,9 +330,7 @@ function SearchResultCard({ result }: { result: SearchResult }) {
           <span className={styles.playCircle}>
             <Icon name="play" solid />
           </span>
-          {result.duration != null && result.duration > 0 && (
-            <span className={styles.durationBadge}>{formatVideoLength(result.duration)}</span>
-          )}
+          <span className={styles.durationBadge}>{timestamp}</span>
         </div>
       ) : (
         <div className={styles.lessonPreview} aria-hidden="true">
@@ -366,8 +366,8 @@ function SearchResultCard({ result }: { result: SearchResult }) {
         </div>
 
         <h2>
-          <Link href={result.href} className={styles.cardLink}>
-            {result.title}
+          <Link href={result.href} className={styles.cardLink} aria-label={isVideo ? `${title}, watch from ${timestamp}` : undefined}>
+            {title}
           </Link>
         </h2>
 
@@ -378,7 +378,7 @@ function SearchResultCard({ result }: { result: SearchResult }) {
             <>
               <span className={styles.placementItem}>
                 <Icon name="document" />
-                Lesson {result.lessonNumber}
+                Lesson {result.lessonNumber}{result.chapterLabel && <> · {result.title}</>}
               </span>
               {result.moduleTitle && (
                 <>
@@ -407,7 +407,7 @@ function SearchResultCard({ result }: { result: SearchResult }) {
           {isVideo ? (
             <>
               <Icon name="play" />
-              Watch video
+              Watch from {timestamp}
               <Icon name="right" />
             </>
           ) : (

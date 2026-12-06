@@ -15,6 +15,27 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Video = {
+  _id: string;
+  _type: "video";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  url?: string;
+  chapters?: Array<{
+    startSeconds?: number;
+    label?: string;
+    _type: "videoChapter";
+    _key: string;
+  }>;
+  chunks?: Array<{
+    startSeconds?: number;
+    text?: string;
+    _type: "videoChunk";
+    _key: string;
+  }>;
+};
+
 export type PortableText = Array<{
   children?: Array<{
     marks?: Array<string>;
@@ -294,6 +315,7 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Video
   | PortableText
   | SanityImageAssetReference
   | Lesson
@@ -534,6 +556,29 @@ export type CATEGORIES_QUERY_RESULT = Array<{
   description: string | null;
 }>;
 
+// Source: ../sanity/lib/queries.ts
+// Variable: VIDEO_MOMENTS_QUERY
+// Query: *[_type == "video"]{    _id,    "chapterHits": coalesce(chapters[      startSeconds >= 0 && count($patterns[^.label match @]) >= $requiredMatches    ]{      startSeconds, "text": label,      "coverage": count($patterns[^.label match @]),      "originalCoverage": count($originalPatterns[^.label match @])    } | order(originalCoverage desc, coverage desc, startSeconds asc)[0...3], []),    "transcriptHits": select(      count(coalesce(chapters[        startSeconds >= 0 && count($patterns[^.label match @]) >= $requiredMatches      ], [])) > 0 => [],      coalesce(chunks[        startSeconds >= 0 && count($patterns[^.text match @]) >= $requiredMatches      ]{        startSeconds, text,        "coverage": count($patterns[^.text match @]),        "originalCoverage": count($originalPatterns[^.text match @])      } | order(originalCoverage desc, coverage desc, startSeconds asc)[0...3], [])    )  }[count(chapterHits) > 0 || count(transcriptHits) > 0]
+export type VIDEO_MOMENTS_QUERY_RESULT = Array<{
+  _id: string;
+  chapterHits:
+    | Array<{
+        startSeconds: number | null;
+        text: string | null;
+        coverage: number;
+        originalCoverage: number;
+      }>
+    | Array<never>;
+  transcriptHits:
+    | Array<{
+        startSeconds: number | null;
+        text: string | null;
+        coverage: number;
+        originalCoverage: number;
+      }>
+    | Array<never>;
+}>;
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -543,5 +588,6 @@ declare module "@sanity/client" {
     '\n  *[_type == "lesson" && slug.current == $slug][0] {\n    _id, title, "slug": slug.current, videoUrl, poster, durationSeconds,\n    "freePreview": coalesce(freePreview, false),\n    "studentCount": coalesce(studentCount, 0),\n    "notes": coalesce(notes, []),\n    "keyPoints": coalesce(keyPoints, []),\n    proTip,\n    "resources": coalesce(resources[]{_key, type, title, description, url}, []),\n    "courses": *[_type == "course" && references(^._id) && ^._id in modules[].lessons[]._ref && defined(slug.current)]\n      | order(title asc) {\n      _id, title, "slug": slug.current,\n      "instructor": instructor->{_id, name, "slug": slug.current, photo},\n      "modules": coalesce(modules[]{\n        _key, title, "lessonIds": coalesce(lessons[]._ref, [])\n      }, [])\n    }\n  }\n': LESSON_QUERY_RESULT;
     '\n  *[_type == "instructor" && slug.current == $slug][0] {\n    _id, name, "slug": slug.current, photo,\n    "expertise": coalesce(expertise, []),\n    "bio": coalesce(bio, []),\n    "courses": *[_type == "course" && instructor._ref == ^._id && defined(slug.current)]\n      | order(title asc) {\n      _id, title, "slug": slug.current, summary, coverImage, level, price\n    }\n  }\n': INSTRUCTOR_QUERY_RESULT;
     '\n  *[_type == "category" && defined(slug.current)] | order(title asc) {\n    _id, title, "slug": slug.current, description\n  }\n': CATEGORIES_QUERY_RESULT;
+    '\n  *[_type == "video"]{\n    _id,\n    "chapterHits": coalesce(chapters[\n      startSeconds >= 0 && count($patterns[^.label match @]) >= $requiredMatches\n    ]{\n      startSeconds, "text": label,\n      "coverage": count($patterns[^.label match @]),\n      "originalCoverage": count($originalPatterns[^.label match @])\n    } | order(originalCoverage desc, coverage desc, startSeconds asc)[0...3], []),\n    "transcriptHits": select(\n      count(coalesce(chapters[\n        startSeconds >= 0 && count($patterns[^.label match @]) >= $requiredMatches\n      ], [])) > 0 => [],\n      coalesce(chunks[\n        startSeconds >= 0 && count($patterns[^.text match @]) >= $requiredMatches\n      ]{\n        startSeconds, text,\n        "coverage": count($patterns[^.text match @]),\n        "originalCoverage": count($originalPatterns[^.text match @])\n      } | order(originalCoverage desc, coverage desc, startSeconds asc)[0...3], [])\n    )\n  }[count(chapterHits) > 0 || count(transcriptHits) > 0]\n': VIDEO_MOMENTS_QUERY_RESULT;
   }
 }

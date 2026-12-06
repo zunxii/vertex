@@ -8,9 +8,20 @@ function encodeEvent(event: SearchEvent) {
 }
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ error: "Cross-site search requests are unavailable." }, { status: 403 });
+  }
+  if (Number(request.headers.get("content-length")) > 4096) {
+    return Response.json({ error: "Search request is too large." }, { status: 413 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (text.length > 4096) {
+      return Response.json({ error: "Search request is too large." }, { status: 413 });
+    }
+    body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Invalid request payload." }, { status: 400 });
   }
@@ -36,9 +47,9 @@ export async function POST(request: Request) {
         const data = await searchLearning(query, controller.signal);
         if (controller.signal.aborted) return;
         streamController.enqueue(encodeEvent({ type: "results", data }));
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) return;
-        console.error("Search route failed:", error instanceof Error ? error.message : "Unknown error");
+        console.error("Vertex search could not read the published catalog.");
         streamController.enqueue(encodeEvent({ type: "error" }));
       } finally {
         request.signal.removeEventListener("abort", onAbort);

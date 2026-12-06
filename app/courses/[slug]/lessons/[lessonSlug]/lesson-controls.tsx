@@ -24,7 +24,7 @@ export function LessonVideo({ title, src, poster }: { title: string; src?: strin
   }, []);
 
   return (
-    <div className={styles.video}>
+    <div id="lesson-player" className={styles.video}>
       {playing && src ? (
         <iframe
           ref={frameRef}
